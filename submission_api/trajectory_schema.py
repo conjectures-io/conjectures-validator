@@ -26,7 +26,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationErro
 
 FORMAT = "conjectures-chat-log/v2"
 MAX_PACKAGE_BYTES = 10 * 1024 * 1024 * 1024
-MAX_FILES = 20_000
+MAX_FILES = 60_000
 MAX_EVENT_LINE_BYTES = 64 * 1024 * 1024
 RETENTION_DAYS = 90
 TERMS_VERSION = "chat-log-terms-v6"
