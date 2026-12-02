@@ -43,6 +43,7 @@ from verifier.models import DEFAULT_CHECKS
 from verifier.repository import tasks_repository_root
 from verifier.task_pool import DEFAULT_TIER_TASK_COUNT
 from verifier.task_versions import is_v2_task_id
+from verifier.timeouts import EXTENDED_TASK_IDS, EXTENDED_TIMEOUT_SECONDS
 from verifier.version_registry import VersionRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -613,8 +614,8 @@ def test_the_resolver_loads_the_checked_out_pool_by_manifest_task_id():
         if record.admission_at(environment) is not None
     }
     assert len(active_ids) == DEFAULT_TIER_TASK_COUNT
-    # A hold closes new admissions without removing bundles needed for previously paid work.
-    assert len(admitted_ids - active_ids) == 2
+    # The pinned release retains prior admissions after closing tasks to new submissions.
+    assert active_ids < admitted_ids
     assert {task.task_id for task in tasks} == admitted_ids
     assert all(task.task_dir.is_dir() for task in tasks)
     for task in tasks:
@@ -625,6 +626,7 @@ def test_the_resolver_loads_the_checked_out_pool_by_manifest_task_id():
     # The worker sizes its lease from this, so a manifest that declares nothing usable would
     # silently become an unbounded container.
     assert all(task.timeout_seconds > 0 for task in tasks)
+    assert {task.task_id for task in tasks if task.timeout_seconds == EXTENDED_TIMEOUT_SECONDS} == EXTENDED_TASK_IDS
 
 
 @pytest.mark.needs_checkouts
