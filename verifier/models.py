@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import Any, Mapping
 
 from verifier.errors import ReasonCode, VerifierError
-from verifier.timeouts import DEFAULT_TIMEOUT_SECONDS
+from verifier.timeouts import DEFAULT_TIMEOUT_SECONDS, verification_timeout_seconds
 
 
 class Classification(StrEnum):
@@ -193,6 +193,12 @@ class TaskManifest:
     answer_policy: Mapping[str, Any] = field(default_factory=dict)
     dependency_identity_sha256: str | None = None
     environment_identity_sha256: str | None = None
+
+    @property
+    def effective_timeout_seconds(self) -> int:
+        return verification_timeout_seconds(
+            self.timeout_seconds, production=self.production_eligible, task_id=self.task_id
+        )
 
     @property
     def provenance(self) -> str:

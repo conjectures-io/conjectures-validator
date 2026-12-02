@@ -34,7 +34,7 @@ to the frontend's `data/trajectory/` and verify the hashes together.
 | License | Required for every paid log: permanent, worldwide, non-exclusive right to use, copy, sell and license to buyers (including AI training/evaluation), effective on acceptance; ends if acceptance is withdrawn because the proof is disqualified |
 | Buyers | May use, including for training and evaluation, but may not publish the logs openly |
 | Retention | Open reviews and requested corrections kept without a deadline; accepted logs kept for sale; rejected or withdrawn logs deleted within 90 days after closure; unsubmitted deposits after 24 hours; minimal records seven years after closure, or longer while they back an open review, payout or accepted logs |
-| Format | One .zip package up to 10 GiB (no total unpacked-size limit, 20,000 files): README.md, events.jsonl, episodes.jsonl, sample.html, artifact-index.json, artifacts/, manifest.json, validation.json, as described in agent-instructions.md; the proof itself may be referenced rather than included |
+| Format | One .zip package up to 10 GiB (no total unpacked-size limit, 60,000 ZIP entries): README.md, events.jsonl, episodes.jsonl, sample.html, artifact-index.json, artifacts/, manifest.json, validation.json, as described in agent-instructions.md; the proof itself may be referenced rather than included |
 
 ## Contributor instructions
 
@@ -54,7 +54,7 @@ to the frontend's `data/trajectory/` and verify the hashes together.
 
 The server reads the zip without extracting it, using a temporary file for large packages.
 It refuses unsafe paths, links,
-encrypted entries, more than 20,000 files, and checks: the required files
+encrypted entries, more than 60,000 ZIP entries, and checks: the required files
 are present; `manifest.json` has the format and the four linkage values; `events.jsonl` parses
 with unique ids, known roles, and timestamps no later than export; `artifact-index.json` entries
 link real events and included files match their hashes; exactly one final proof matches the
@@ -69,7 +69,7 @@ one ZIP. V053 raises the stored-package bound to 256 MiB and adds private tempor
 and part tables. V055 raises the ZIP limit to 10 GiB, widens offsets to bigint and stores large completed
 packages in private chunks. Validation reads a temporary disk file without extracting entries;
 there is no total unpacked-size limit or per-file JSON byte limit. The artifact index is
-validated one entry at a time. The 20,000 ZIP-entry limit, 64 MiB JSONL line limit and
+validated one entry at a time. The 60,000 ZIP-entry limit, 64 MiB JSONL line limit and
 24-level JSON nesting limit still apply, along with the validation resource budgets below.
 Uploads expire after 24 hours. Direct requests remain limited to 256 MiB; larger ZIPs use
 the existing 8 MiB multipart upload API. The API scratch volume must have space for a full ZIP
