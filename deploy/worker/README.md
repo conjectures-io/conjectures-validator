@@ -10,9 +10,9 @@ development path. Putting the production worker inside a container would require
 access and would make its per-proof temporary bind paths invisible to the host daemon. The host
 service keeps the boundary explicit and lets Docker mount the exact host paths the worker names.
 
-Production verification has a four-hour (14,400-second) runtime budget. New task manifests
-use that default. Existing task bundles keep their original bytes and digests; the runtime
-budget is the greater of the committed deadline and four hours. Reports record both
+New task manifests declare a four-hour (14,400-second) budget. In production the Hilbert 12
+Λ-geometric and Borger–de Smit Q4 counterexample tasks have a 16-hour (57,600-second)
+budget. Other tasks receive at least four hours. Published task digests stay valid. Reports record both
 `task_timeout_seconds` and `effective_timeout_seconds`. The worker uses the same policy for
 legacy and versioned tasks, then adds 300 seconds for container startup and 300 seconds for
 recording the result under its lease. Non-production fixtures retain their declared deadlines.

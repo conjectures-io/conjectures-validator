@@ -38,11 +38,16 @@ def test_new_tasks_default_to_four_hours_and_reject_longer_budgets(tmp_path):
         generate_task(**args, output=tmp_path / 'excessive', timeout_seconds=14401)
 
 
-@pytest.mark.parametrize('production,expected_remaining', [(True, 7200), (False, 0)])
-def test_verifier_uses_four_hour_deadline_for_old_production_tasks(
-    monkeypatch, tmp_path, production, expected_remaining
-):
-    task_manifest = replace(manifest(), timeout_seconds=3600, production_eligible=production)
+@pytest.mark.parametrize("task_id,production,budget", [
+    ("ordinary-task", True, 14400),
+    ("ordinary-task", False, 3600),
+    ("fc-v2-borgerdesmitquestion4-conjecture-d5b8b65601e2596acde8e5a8-counterexample", True, 57600),
+    ("fc-v2-hilbert12lambdageometric-conjecture-c549cfab9bb01beb0d21c5f6-counterexample", True, 57600),
+    ("fc-v2-hilbert12lambdageometric-conjecture-c549cfab9bb01beb0d21c5f6-counterexample", False, 3600),
+])
+def test_verifier_enforces_and_reports_the_budget_for_the_task(monkeypatch, tmp_path, task_id, production, budget):
+    task_manifest = replace(manifest(), task_id=task_id, timeout_seconds=3600, production_eligible=production)
+    expected_remaining = max(0, budget - 7200)
     bundle = SimpleNamespace(manifest=task_manifest, sha256='sha256:' + 'a' * 64, files={})
     monkeypatch.setattr(verification, 'load_task_bundle', lambda _: bundle)
     # Advance two hours after verification starts, without waiting or compiling Lean.
@@ -71,4 +76,4 @@ def test_verifier_uses_four_hour_deadline_for_old_production_tasks(
     assert budgets == ([expected_remaining] if expected_remaining else [])
     assert result.reason_code == (ReasonCode.CHALLENGE_BUILD_FAILED if production else ReasonCode.TIMEOUT)
     assert result.task_timeout_seconds == 3600
-    assert result.effective_timeout_seconds == (14400 if production else 3600)
+    assert result.effective_timeout_seconds == budget

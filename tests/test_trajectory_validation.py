@@ -8,7 +8,7 @@ import pytest
 
 from scripts.trajectory_assets import build_package, example_document
 from submission_api.errors import BadRequest
-from submission_api.trajectory_schema import PackageError, parse_package
+from submission_api.trajectory_schema import MAX_FILES, PackageError, parse_package
 from submission_api.trajectory_validation import ValidationLimits, prepare_upload_isolated
 
 
@@ -31,7 +31,16 @@ def test_isolated_validation_preserves_summary_digest_and_safe_errors():
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("field,value", [(12, 64 * 1024 * 1024), (10, 20001)])
+def test_isolated_validation_accepts_large_research_archive():
+    package = io.BytesIO(build_package(example_document(), folder=""))
+    with zipfile.ZipFile(package, "a") as archive:
+        for number in range(46_919 - len(archive.infolist())):
+            archive.writestr(f"artifacts/transcripts/{number}.txt", b"log")
+    summary, *_ = asyncio.run(prepare_upload_isolated(package.getvalue(), {}))
+    assert summary.events == len(example_document()["events"])
+
+
+@pytest.mark.parametrize("field,value", [(12, 64 * 1024 * 1024), (10, MAX_FILES + 1)])
 def test_directory_limits_run_before_zipfile_allocates_entries(monkeypatch, field, value):
     import submission_api.trajectory_schema as schema
     raw = bytearray(build_package(example_document()))
