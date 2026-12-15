@@ -8,7 +8,7 @@
 # is the whole runner. This one exists because these revisions import the models.
 # The same digest as the other python-slim images, so Dependabot moves them together and the
 # nightly image scan reads one base rather than whatever the tag pointed at on build day.
-FROM python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
